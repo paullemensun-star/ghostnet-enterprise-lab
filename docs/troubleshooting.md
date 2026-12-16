@@ -1,0 +1,26 @@
+# Troubleshooting log
+
+Every problem hit while building GhostNet: how it was found, the root cause and the fix.
+
+
+Sixteen issues solved so far; one link issue is still open. Newest first.
+
+| Date | Issue | How it was found | Root cause | Fix |
+|---|---|---|---|---|
+| 2026-12-12 | Webterm Firefox: Unable to connect to 10.0.0.1 | OPNsense ping 192.168.10.50 got Host Unreachable from 10.0.0.2; CORE-SW1 Et5 in VLAN 10 but no MAC learned and no ARP; GNS3 tooltip showed eth5 cabled to webterm eth0 (MAC there is the switch port's own) | Webterm static IP lines in Edit config were still commented out (#), so the container had no IP and sent nothing; OPNsense return routes also lost on reboot | Re-added OPNsense routes; uncommented the static block; set IP by hand from the Auxiliary console (ip addr add / ip route add); ping 192.168.10.1 OK |
+| 2026-12-11 | Static routes entered with gateway 10.0.02; route check failed with "nestat: Command not found" | Read back the shell output; re-adding with 10.0.0.2 returned "route already in table" | Typos: missing dot in the gateway (FreeBSD expanded 10.0.02 to 10.0.0.2), nestat instead of netstat, capital I instead of the \| pipe | Ran netstat -rn \| grep 192.168: both routes via 10.0.0.2 on em1, no change needed |
+| 2026-12-11 | Login incorrect for installer/opnsense after first boot from disk | Console banner showed OPNsense.internal booted from disk; four failed logins | The installer account exists only on the live DVD, not the installed system | Logged in as root with the password set at Final Configuration |
+| 2026-12-11 | OPNsense installer warned 2048 MB RAM is below the 3000 MB it wants | UFS Configuration warning before disk selection | Live-image install copies the whole file system through RAM | Install completed; use 3072 MB for installs, 2048 MB is enough to run |
+| 2026-12-11 | GNS3 app stuck on "Connecting to server 0.0.0.0 on port 3080" | Alerts: "Local server process has stopped" and "GNS3 is already running pid: 88284" | Old gns3server process left running after the app was closed, holding port 3080 | Killed PID 88284, checked port 3080 free, relaunched GNS3; quit with File → Quit from now on |
+| 2026-12-11 | GNS3 VM paused; GNS3 could not reach compute (GET /qemu/binaries failed, template lost its QEMU binary) | VMware prompt: disk almost full, free 960 MB; ping to 192.168.1.79 Destination Host Unreachable, curl /v2/version failed | Zorin host disk (/dev/nvme0n1p2) full, so VMware paused the VM holding the GNS3 VM disk | Freed space on Zorin to 32 GB available (86% used), resumed the VM, re-selected qemu-system-x86_64 in the template |
+| 2026-12-11 | OPNsense ISO (.iso.bz2) entered as the hda disk image | Reviewed the New QEMU VM template disk screen before finishing | hda is the blank install disk; the ISO belongs on CD/DVD and must be decompressed first | Created new 16 GB qcow2 OPNsense-hda.qcow2; ran bunzip2 on the ISO for the CD/DVD tab |
+| 2026-12-07 | PC1 → PC2 ping failed in the same VLAN | `sh mac address-table` showed 0 MACs, so no frames reached the expected ports; compared cables with the cEOS port map | PC2 and SRV1 on the wrong GNS3 ports (cEOS eth0 = Management0, ethN = EthernetN) | Re-cabled, turned on View → Show interface labels, re-ran all Phase 1 pings |
+| 2026-12-06 | SW1 → SW2 ping 100% loss (open) | `sh int status` showed every port "connected", even unused ones | Not confirmed; likely the same port offset | Re-check the cable is on eth1 (Ethernet1); verify with `sh lldp neighbors` and `sh ip int br` |
+| 2026-12-06 | No CLI in cEOS main console | Typing `Cli` in the main console did nothing | Main console only shows boot output | Auxiliary console, then `Cli` (capital C) |
+| 2026-12-06 | Nodes refused: GNS3 2.2.63 vs GNS3 VM 2.2.61 | Read the node-creation error; compared app and VM versions | App upgraded, VM not | Upgraded GNS3 VM from its menu; kept local GRUB config, GRUB on /dev/sda |
+| 2026-12-06 | "Linked base" error: image used only once | Error named the project still holding the disk | Node created while linked base was off still owned the base disk | Deleted old nodes in every project, linked base back on |
+| 2026-12-06 | vEOS crash and reboot loop | Console showed "kernel crash handler" and watchdog lines; checked RAM, CPU and KVM status | Full VM nested 3 levels deep (Zorin → VMware → GNS3 VM) | 4 GB RAM and `-cpu host`, then replaced vEOS with cEOS (container, ~1 min boot) |
+| 2026-12-06 | vEOS would not save config | `wr` returned "Cannot copy to startup-config when ZeroTouch is enabled" | Zero Touch Provisioning blocks saving while enabled | `DISABLE=True` in `/mnt/flash/zerotouch-config`, then `zerotouch disable` |
+| 2026-12-06 | GNS3 VM slow for Arista | Reviewed GNS3 VM settings: 2 vCPUs | Too few vCPUs; nested VT-x not confirmed | 6 vCPUs, VT-x/EPT enabled in VMware |
+| 2026-12-06 | VyOS appliance import failed (`appliance_id` required) | Confirmed `gns3server --version` matched 2.2.61, ruling out a version mismatch | Registry file in a newer format than GNS3 2.2 | Manual QEMU template from the rolling ISO, installed as a golden image |
+| 2026-12-06 | VyOS ping "Network is unreachable" | `show interfaces` showed no IP on eth0; found the `adress` typo error | IP never committed | Correct syntax, `commit`, `save` |

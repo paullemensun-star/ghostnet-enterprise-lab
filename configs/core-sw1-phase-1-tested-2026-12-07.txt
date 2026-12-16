@@ -1,0 +1,22 @@
+! CORE-SW1, Phase 1 (tested 2026-12-07)
+! From the GhostNet project journal
+
+conf t
+hostname CORE-SW1
+ip routing
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
+vlan 99
+ name MGMT
+int e2-3
+ switchport access vlan 10
+int e4
+ switchport access vlan 20
+int vlan 10
+ ip add 192.168.10.1/24
+int vlan 20
+ ip add 192.168.20.1/24
+end
+wr

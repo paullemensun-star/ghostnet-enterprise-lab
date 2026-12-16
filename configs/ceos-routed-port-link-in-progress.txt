@@ -1,0 +1,11 @@
+! cEOS routed-port link (in progress)
+! From the GhostNet project journal
+
+conf t
+hostname SW1
+ip routing
+int e1
+ no switchport
+ ip add 10.0.12.1/30
+end
+wr
