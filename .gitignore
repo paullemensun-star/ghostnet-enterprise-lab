@@ -1,0 +1,6 @@
+*.gns3project
+*.qcow2
+*.tar
+*.iso
+*.img
+.DS_Store
