@@ -1,0 +1,80 @@
+! =====================================================================
+! GhostNet Enterprise Lab - Phase 2 internet edge (tested 2026-12-25)
+! OPNsense 26.7 firewall + CORE-SW1 (Arista cEOS 4.36.3.2M) + admin webterm
+! Readable summary only. The OPNsense config.xml backup is kept offline:
+! it holds password hashes and the web GUI private key.
+! =====================================================================
+
+! ---------------------------------------------------------------------
+! CORE-SW1 (Arista cEOS) - link to the firewall and admin webterm port
+! ---------------------------------------------------------------------
+conf t
+interface Ethernet1
+ description TO-OPNSENSE-LAN
+ no switchport
+ ip address 10.0.0.2/30
+ no shutdown
+exit
+interface Ethernet5
+ description WEBTERM-ADMIN
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+exit
+ip route 0.0.0.0/0 10.0.0.1
+end
+wr
+
+! ---------------------------------------------------------------------
+! OPNsense 26.7 - console setup (option 2, LAN)
+! ---------------------------------------------------------------------
+! WAN em0 : DHCP from GNS3 NAT node (got 192.168.42.238/24, gw 192.168.42.1)
+! LAN em1 : 10.0.0.1/30, no upstream gateway, no IPv6, no LAN DHCP server
+!
+! Setup wizard
+!   Hostname OPNsense, domain internal, timezone America/Chicago
+!   DNS 8.8.8.8, 1.1.1.1; Override DNS off; Unbound resolver on
+!   WAN: DHCP, Block RFC1918 OFF (upstream 192.168.42.x is private), Block bogons ON
+!   LAN: 10.0.0.1/30, Configure DHCP server OFF (/30 has no spare addresses)
+!   Deployment: Multiwan off, auto DHCP/DNS registration off, IPsec off
+
+! ---------------------------------------------------------------------
+! OPNsense - web GUI settings
+! ---------------------------------------------------------------------
+! System > Gateways > Configuration
+!   CORE_SW1  interface LAN  IPv4  10.0.0.2  priority 255
+!             upstream gateway OFF, far gateway OFF, monitoring ON
+!
+! System > Routes > Configuration
+!   192.168.10.0/24  via CORE_SW1   "VLAN10 USERS"
+!   192.168.20.0/24  via CORE_SW1   "VLAN20 SERVERS"
+!
+! Firewall > Aliases
+!   GHOSTNET_INTERNAL  Network(s)  192.168.10.0/24, 192.168.20.0/24
+!
+! Firewall > NAT > Source NAT   (mode: Hybrid Source NAT rule generation)
+!   WAN  IPv4  any  src GHOSTNET_INTERNAL  dst any  -> WAN address  static-port off
+!   "VLAN10/20 to internet"
+!
+! Firewall > Rules (LAN)
+!   pass  quick  in  IPv4  any  src GHOSTNET_INTERNAL  dst any  log on
+!   "Allow HQ VLANs out"
+
+! ---------------------------------------------------------------------
+! Admin webterm (GNS3 Docker) - Edit config /etc/network/interfaces
+! ---------------------------------------------------------------------
+! auto eth0
+! iface eth0 inet static
+!     address 192.168.10.50
+!     netmask 255.255.255.0
+!     gateway 192.168.10.1
+!     up echo nameserver 8.8.8.8 > /etc/resolv.conf
+
+! ---------------------------------------------------------------------
+! Verification
+! ---------------------------------------------------------------------
+! PC1 (192.168.10.11): ping 8.8.8.8 5/5, ping google.com 5/5,
+!   trace: 192.168.10.1 -> 10.0.0.1 -> 192.168.42.1 -> 192.168.1.254 -> ISP
+! PC3 (192.168.20.10): ping 8.8.8.8 5/5, ping google.com 5/5
+! OPNsense Live View: LAN in pass "Allow HQ VLANs out", WAN nat, WAN out pass
+! OPNsense States/Sessions: 192.168.10.11 translated to 192.168.42.238
