@@ -5,6 +5,7 @@ A full company network for a fictional business, **GhostNet Corp**, built and ru
 - 📓 Full build journal: [docs/journal.md](docs/journal.md)
 - 🛠️ Troubleshooting log: [docs/troubleshooting.md](docs/troubleshooting.md)
 - 🔥 Phase 2 internet edge build: [docs/phase-2-internet-edge.md](docs/phase-2-internet-edge.md)
+- 📐 Design package (HLD, LLD, decision records): [docs/design/](docs/design/)
 - ⚙️ Device configs: [configs/](configs/)
 
 ## Overview
@@ -25,6 +26,21 @@ Phases 0, 1 and 2 are complete; Phase 3 (servers) is next. Tick each phase when 
 - [ ] Phase 5 — Monitoring: LibreNMS (SNMP), syslog, NetFlow
 - [ ] Phase 6 — Secure access: SSH, central logins (RADIUS/TACACS+), ACLs
 - [ ] Phase 7 — Break and fix: link loss, misconfigurations, outages traced from alerts
+
+## Interview-ready roadmap
+
+GhostNet is being built into a Network Engineer case study. Each step proves one interview area.
+
+| Step | Interview area | Build | Status |
+|---|---|---|---|
+| 1 Design package | Architecture and design | [HLD, LLD, decision records](docs/design/); admin moved to VLAN 99 | In progress |
+| 2 Security hardening | Network security | Server zone behind the firewall (OPNsense em2), zone rules, core ACL on Vlan99, SSH, AAA | Planned |
+| 3 Servers | Network services | Ubuntu DNS, DHCP, syslog; DHCP relay on CORE-SW1 | Planned |
+| 4 Monitoring | Infrastructure monitoring | LibreNMS (SNMP), central syslog, alert rules | Planned |
+| 5 Routing and switching | Routing and switching | Access switch, trunks, STP root, OSPF to the branch | Planned |
+| 6 Automation | Automation | Python (Arista eAPI/Netmiko) backups, VLAN script, compliance check | Planned |
+| 7 High availability | High availability | VRRP core pair, CARP OPNsense pair | Planned |
+| 8 Break/fix incidents | Troubleshooting and RCA | Written incident reports | Planned |
 
 ## IP and VLAN plan
 

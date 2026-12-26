@@ -2,7 +2,7 @@
 
 Every problem hit while building GhostNet: how it was found, the root cause and the fix.
 
-Seventeen issues solved so far; two issues are still open (SW1 → SW2 link, webterm crashes). Newest first.
+Seventeen issues solved so far; one issue is still open (webterm crashes); SW1 → SW2 closed as a retired test link. Newest first.
 
 | Date | Issue | How it was found | Root cause | Fix |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Seventeen issues solved so far; two issues are still open (SW1 → SW2 link, web
 | 2026-12-11 | GNS3 VM paused; GNS3 could not reach compute (GET /qemu/binaries failed, template lost its QEMU binary) | VMware prompt: disk almost full, free 960 MB; ping to 192.168.1.79 Destination Host Unreachable, curl /v2/version failed | Zorin host disk (/dev/nvme0n1p2) full, so VMware paused the VM holding the GNS3 VM disk | Freed space on Zorin to 32 GB available (86% used), resumed the VM, re-selected qemu-system-x86\_64 in the template |
 | 2026-12-11 | OPNsense ISO (.iso.bz2) entered as the hda disk image | Reviewed the New QEMU VM template disk screen before finishing | hda is the blank install disk; the ISO belongs on CD/DVD and must be decompressed first | Created new 16 GB qcow2 OPNsense-hda.qcow2; ran bunzip2 on the ISO for the CD/DVD tab |
 | 2026-12-07 | PC1 → PC2 ping failed in the same VLAN | `sh mac address-table` showed 0 MACs, so no frames reached the expected ports; compared cables with the cEOS port map | PC2 and SRV1 on the wrong GNS3 ports (cEOS eth0 = Management0, ethN = EthernetN) | Re-cabled, turned on View → Show interface labels, re-ran all Phase 1 pings |
-| 2026-12-06 | SW1 → SW2 ping 100% loss (open) | `sh int status` showed every port "connected", even unused ones | Not confirmed; likely the same port offset | Re-check the cable is on eth1 (Ethernet1); verify with `sh lldp neighbors` and `sh ip int br` |
+| 2026-12-06 | SW1 → SW2 ping 100% loss (closed 2026-12-26) | `sh int status` showed every port "connected", even unused ones | Not confirmed; likely the same port offset. Closed: the SW1/SW2 test switches were retired and are not part of the GhostNet design | Re-check the cable is on eth1 (Ethernet1); verify with `sh lldp neighbors` and `sh ip int br` |
 | 2026-12-06 | No CLI in cEOS main console | Typing `Cli` in the main console did nothing | Main console only shows boot output | Auxiliary console, then `Cli` (capital C) |
 | 2026-12-06 | Nodes refused: GNS3 2.2.63 vs GNS3 VM 2.2.61 | Read the node-creation error; compared app and VM versions | App upgraded, VM not | Upgraded GNS3 VM from its menu; kept local GRUB config, GRUB on /dev/sda |
 | 2026-12-06 | "Linked base" error: image used only once | Error named the project still holding the disk | Node created while linked base was off still owned the base disk | Deleted old nodes in every project, linked base back on |
