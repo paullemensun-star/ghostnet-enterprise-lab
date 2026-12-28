@@ -6,6 +6,8 @@ A full company network for a fictional business, **GhostNet Corp**, built and ru
 - 🛠️ Troubleshooting log: [docs/troubleshooting.md](docs/troubleshooting.md)
 - 🔥 Phase 2 internet edge build: [docs/phase-2-internet-edge.md](docs/phase-2-internet-edge.md)
 - 📐 Design package (HLD, LLD, decision records): [docs/design/](docs/design/)
+- 🧭 Network quick reference: [docs/ops/quick-reference.md](docs/ops/quick-reference.md)
+- 📝 Change records (CHG): [docs/changes/](docs/changes/)
 - ⚙️ Device configs: [configs/](configs/)
 
 ## Overview
